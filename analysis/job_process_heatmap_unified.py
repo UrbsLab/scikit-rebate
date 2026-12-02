@@ -17,7 +17,10 @@ def compute_percentages(results_dir):
     total_features_per_rba = {}
 
     for rba in os.listdir(results_dir):
-        rba_path = os.path.join(results_dir, rba)
+        if rba == "RandomShuffle":
+            rba_path = os.path.join(results_dir, rba)
+        else:
+            rba_path = os.path.join(results_dir, rba, "Results_shuffledTies")
         if os.path.isdir(rba_path):
             method_feature_counts = []
             for file in os.listdir(rba_path):
@@ -79,7 +82,7 @@ def main():
 
     # MAIN:
     rba_order = [
-        'RandomShuffle','MutualInfo','ReliefF10','ReliefF100','MuRelief10','MuRelief100','SURF',
+        'RandomShuffle','MutualInfo','XGBoost','ReliefF10','ReliefF100','MuRelief10','MuRelief100','SURF',
         'MultiSURF','SWRF','MultiSWRF','MultiSWRFDB','SURFstar','MultiSURFstar','SWRFstar','MultiSWRFstar','MultiSWRFDBstar'
     ]
 

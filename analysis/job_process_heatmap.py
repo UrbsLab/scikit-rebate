@@ -14,7 +14,10 @@ def process_results_dir(results_dir, prefix=""):
     total_features_per_rba = {}
 
     for rba in os.listdir(results_dir):
-        rba_path = os.path.join(results_dir, rba)
+        if rba == "RandomShuffle":
+            rba_path = os.path.join(results_dir, rba)
+        else:
+            rba_path = os.path.join(results_dir, rba, "Results_shuffledTies")
         if os.path.isdir(rba_path):
             method_feature_counts = []
             for file in os.listdir(rba_path):
