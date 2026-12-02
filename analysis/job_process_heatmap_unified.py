@@ -27,7 +27,10 @@ def compute_percentages(results_dir):
                 if file.endswith('.txt'):
                     file_path = os.path.join(rba_path, file)
                     parts = file.split('_')
-                    dataset_id = '_'.join(parts[-2].split('_')[:2])
+                    if rba == "RandomShuffle":
+                        dataset_id = '_'.join(parts[-2].split('_')[:2])
+                    else: # since Results_shuffledTies.txt files added the shuffledTies ending to the filename, need to access the 3rd to last element of parts to get dataset number
+                        dataset_id = '_'.join(parts[-3].split('_')[:2])
 
                     if rba == "RandomShuffle":
                         df = pd.read_csv(file_path, sep='\t', usecols=['Feature'])
