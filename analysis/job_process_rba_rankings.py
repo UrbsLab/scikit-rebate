@@ -40,9 +40,10 @@ def collect_rba_rankings(root_dir):
                 rba_path = os.path.join(subdir, rba)
                 if not os.path.isdir(rba_path):
                     continue
-                rba_path = os.path.join(rba_path, "Results_shuffledTies") # look for Results_shuffledTies.txt files
-                if not os.path.isdir(rba_path):
-                    continue
+                if rba != "RandomShuffle": # all non RandomShuffle algorithms shuffle tied feature scores
+                    rba_path = os.path.join(rba_path, "Results_shuffledTies") # look for Results_shuffledTies.txt files
+                    if not os.path.isdir(rba_path):
+                        continue
 
                 for file in os.listdir(rba_path):
                     if not file.endswith('.txt'):

@@ -64,7 +64,7 @@ def generate_hpc_jobs(data_dir, results_files, job_dir, suffix, hpctype="slurm")
     else:
         raise Exception(f"Unsupported HPC type: {hpctype}")
     job_paths = []
-    for result_file in results_files:
+    for i, result_file in enumerate(results_files, start=1):
         rel_path = os.path.relpath(result_file, data_dir)
         parts = rel_path.split(os.sep) # Split into parts
         last_dirs_and_file = parts[-3:]  # [-3:] = last 2 dirs + file
@@ -72,7 +72,7 @@ def generate_hpc_jobs(data_dir, results_files, job_dir, suffix, hpctype="slurm")
         safe_path = safe_path.replace(".", "")
         base_name = os.path.splitext(safe_path)[0]
         
-        job_name = f"{base_name}_{suffix}"
+        job_name = f"{base_name}_{suffix}_{i}"
         job_path = os.path.join(job_dir, f"{job_name}.sh")
         with open(job_path, "w") as f:
             f.write(TEMPLATE.format(
