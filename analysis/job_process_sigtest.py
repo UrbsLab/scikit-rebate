@@ -88,9 +88,9 @@ def process_dir(dir_path, test, exclude_patterns=None):
     # # Group by RBA
     # rba_groups = {rba: g['Rank'].values for rba, g in df.groupby('RBA') 
     #               if not any(p.lower() in rba.lower() for p in exclude_patterns)}
-    # Group by RBA, calculating the mean predictive feature ranking per replicate as individual data points
+    # Group by RBA, arrange the 'predictive feature retention thresholds' (i.e. lowest ranked predictive feature from each replicate) in the same order for all RBAs (needed for paired tests)
     rba_groups = {
-        rba: group.groupby('Dataset')['Rank'].mean().sort_index().values
+        rba: group.sort_values('Dataset')['Rank'].values
         for rba, group in df.groupby('RBA')
         if not any(p.lower() in rba.lower() for p in exclude_patterns)
     }
