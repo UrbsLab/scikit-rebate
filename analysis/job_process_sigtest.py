@@ -4,37 +4,43 @@ import argparse
 import pandas as pd
 import numpy as np
 from itertools import combinations
-# from scipy.stats import mannwhitneyu
 from scipy.stats import wilcoxon, binomtest, PermutationMethod
 from statsmodels.stats.multitest import multipletests
+from joblib import Parallel, delayed
+
+def run_wilcoxon(rba1, rba2, x, y):
+    d = x - y
+
+    if np.all(d == 0): # handling the edge case where all differences between 2 algorithms are 0 (identical performance), avoiding a p-value being reported as NaN
+        wilcoxon_statistic = 0.0
+        wilcoxon_pvalue = 1.0
+    else:
+        # using permutation-based approach; presence of ties between algorithms (i.e. zero differences) can lead to inaccurate p-values with method="asymptotic" combined with a small sample size
+        wilcoxon_res = wilcoxon(
+            x, y,
+            alternative="two-sided",
+            method=PermutationMethod(n_resamples=100000, random_state=42),
+            zero_method="wilcox"
+        )
+
+        wilcoxon_statistic = wilcoxon_res.statistic
+        wilcoxon_pvalue = wilcoxon_res.pvalue
+
+    row = {
+        'RBA1': rba1,
+        'RBA2': rba2,
+        'wilcoxon_statistic': wilcoxon_statistic,
+        'wilcoxon_pvalue': wilcoxon_pvalue
+    }
+
+    return row
 
 def wilcoxon_signed_rank_test(rba_groups):
-    results = []
-    
-    for rba1, rba2 in combinations(rba_groups.keys(), 2):
-        x = rba_groups[rba1]
-        y = rba_groups[rba2]
-
-        d = x - y
-
-        if np.all(d == 0): # handling the edge case where all differences between 2 algorithms are 0 (identical performance), avoiding a p-value being reported as NaN
-            wilcoxon_statistic = 0.0
-            wilcoxon_pvalue = 1.0
-        else:
-            # using permutation-based approach; presence of ties between algorithms (i.e. zero differences) can lead to inaccurate p-values with method="asymptotic" combined with a small sample size
-            wilcoxon_res = wilcoxon(x, y, alternative="two-sided", method=PermutationMethod(n_resamples=10000, random_state=42), zero_method="wilcox")
-
-            wilcoxon_statistic = wilcoxon_res.statistic
-            wilcoxon_pvalue = wilcoxon_res.pvalue
-
-        row = {
-            'RBA1': rba1,
-            'RBA2': rba2,
-            'wilcoxon_statistic': wilcoxon_statistic,
-            'wilcoxon_pvalue': wilcoxon_pvalue
-        }
-    
-        results.append(row)
+    # using parallelization to more efficiently complete the permutation-based Wilcoxon signed-rank test
+    results = Parallel(n_jobs=16)(
+        delayed(run_wilcoxon)(rba1, rba2, rba_groups[rba1], rba_groups[rba2])
+        for rba1, rba2 in combinations(rba_groups.keys(), 2)
+    )
     
     results_df = pd.DataFrame(results)
 

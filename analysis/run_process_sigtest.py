@@ -30,7 +30,8 @@ python {python_script} "{dir_path}" {test_flag} {exclude_flag}
 #SBATCH --output={log_dir}/{job_name}.out
 #SBATCH --error={log_dir}/{job_name}.err
 #SBATCH --ntasks=1
-#SBATCH --mem=4G
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=128G
 #SBATCH --time=03:00:00
 #SBATCH --partition=defq
 
